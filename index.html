@@ -77,7 +77,7 @@
           { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "경정청구(세금 환급)", "description": "지난 5년 신고 내용 검토, 놓친 세액공제·감면 확인, 경정청구서 제출, 환급 진행 확인" } }
         ]
       },
-      "sameAs": ["https://blog.naver.com/wowtax2020"]
+      "sameAs": ["https://blog.naver.com/wowtax2020", "https://pf.kakao.com/_KNaVb"]
     },
     {
       "@type": "Person",
@@ -129,6 +129,8 @@
   --ease-out:cubic-bezier(.23,1,.32,1);  /* 눌림·등장 움직임 */
   --naver:#00873C;          /* 네이버 버튼 — 흰 글자 대비 4.6:1 (원색 #03C75A는 2.3:1) */
   --naver-dk:#007433;
+  --kakao:#FEE500;          /* 카카오톡 버튼 — 검은 글자 대비 15:1 */
+  --kakao-dk:#F2D900;
   --focus:#1F5FE0;          /* 밝은 바탕 위 키보드 초점 테두리 */
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -162,6 +164,7 @@ a,button,summary{touch-action:manipulation}
 .btn--line{border-color:var(--line);color:var(--navy);background:#fff}
 .btn--white{background:#fff;color:var(--navy)}
 .btn--naver{background:var(--naver);color:#fff}
+.btn--kakao{background:var(--kakao);color:#191919}
 .btn--sm{min-height:44px;padding:0 20px;font-size:15px}
 /* 마우스가 있는 화면에서만 올려놓기 효과 (휴대폰에서 눌린 색이 남지 않게) */
 @media (hover:hover) and (pointer:fine){
@@ -170,6 +173,7 @@ a,button,summary{touch-action:manipulation}
   .btn--line:hover{border-color:var(--navy)}
   .btn--white:hover{background:#E9F0FF}
   .btn--naver:hover{background:var(--naver-dk)}
+  .btn--kakao:hover{background:var(--kakao-dk)}
 }
 
 /* ── 상단 메뉴 ─────────────────────────────────────────── */
@@ -189,7 +193,10 @@ a,button,summary{touch-action:manipulation}
   .nav a:hover{color:var(--navy)}
   .nav a:hover::after{transform:scaleX(1)}
 }
-.topbar__call{margin-left:6px}
+.topbar__actions{display:flex;align-items:center;gap:10px;margin-left:6px}
+.topbar__kakao{flex:none}
+/* 메뉴와 버튼이 한 줄에 다 들어가지 않는 폭에서는 카카오톡 버튼에 말풍선 그림만 남김 */
+@media (max-width:1023px){.topbar__kakao{width:44px;padding:0}.topbar__kakao-label{display:none}}
 
 /* ── 첫 화면 ───────────────────────────────────────────── */
 .hero{position:relative;overflow:hidden;color:#fff;background:var(--navy);
@@ -473,11 +480,11 @@ a,button,summary{touch-action:manipulation}
 .cta__panel{position:relative;overflow:hidden;display:grid;gap:28px;align-items:center;padding:clamp(40px,5vw,64px);border-radius:var(--r-lg);color:#fff;
   background:var(--navy);background-image:linear-gradient(120deg,#002859 0%,#003B86 100%)}
 .cta__mark{position:absolute;right:-150px;top:50%;width:380px;max-width:none;transform:translateY(-50%);opacity:.22;pointer-events:none}
-@media (max-width:959px){.cta__mark{top:auto;bottom:-120px;right:-90px;transform:none;opacity:.16}}
+@media (max-width:1199px){.cta__mark{top:auto;bottom:-120px;right:-90px;transform:none;opacity:.16}}
 .cta__title{position:relative;text-wrap:balance;font-size:clamp(26px,2.8vw,36px);line-height:1.35;font-weight:800;letter-spacing:-.04em}
-.cta__sub{position:relative;margin-top:10px;color:rgba(255,255,255,.76)}
+.cta__sub{position:relative;margin-top:10px;color:rgba(255,255,255,.76);text-wrap:balance}
 .cta__actions{position:relative;display:flex;flex-wrap:wrap;gap:12px}
-@media (min-width:960px){.cta__panel{grid-template-columns:minmax(0,1fr) auto;gap:40px}}
+@media (min-width:1200px){.cta__panel{grid-template-columns:minmax(0,1fr) auto;gap:40px}}
 @media (max-width:599px){.cta__actions .btn{flex:1 1 100%}}
 
 /* 오시는 길 */
@@ -487,6 +494,7 @@ a,button,summary{touch-action:manipulation}
 @media (hover:hover) and (pointer:fine){.call__number:hover{color:var(--blue-ink)}}
 .call__line{margin-top:14px;font-size:16px;color:var(--ink-2)}
 .call__line a{font-weight:700;color:var(--navy)}
+.call__line + .call__line{margin-top:4px}
 .call__hours{margin-top:4px;font-size:16px;font-weight:600;color:var(--ink)}
 .call__note{margin-top:4px;font-size:15px;color:var(--muted)}
 .sheet{margin-top:36px;border-top:2px solid var(--navy)}
@@ -534,19 +542,22 @@ a,button,summary{touch-action:manipulation}
 .callbar{display:none}
 @media (max-width:899px){
   .nav{display:none}
-  .topbar__call{margin-left:auto}
-  .callbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:1.4fr 1fr;gap:10px;
+  .topbar__inner{gap:12px}
+  .topbar__actions{margin-left:auto;gap:8px}
+  .callbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
     padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
-  .callbar .btn{min-height:52px;font-size:16px}
+  .callbar .btn{min-height:52px;padding:0 8px;font-size:15px}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}  /* 키보드로 이동할 때 아래 버튼 줄에 가려지지 않게 */
 }
 @media (max-width:480px){
   :root{--head:64px}
-  .logo svg{height:32px}
+  .logo svg{height:30px}
   .topbar__call{min-height:44px;padding:0 16px;font-size:14px}
-@media (max-width:379px){.topbar__call{padding:0 10px;font-size:13px;letter-spacing:-.01em}}
+@media (max-width:379px){.logo svg{height:28px}.topbar__call{padding:0 10px;font-size:13px;letter-spacing:-.01em}}
+@media (max-width:339px){.topbar__kakao{display:none}}   /* 아주 좁은 화면은 아래 버튼 줄의 카카오톡만 둠 */
+@media (max-width:359px){.callbar .btn{padding:0 4px;font-size:14px}}
   body{font-size:16px}
   .hero__actions .btn{flex:1 1 auto}
   .maplinks{grid-template-columns:1fr 1fr}
@@ -581,7 +592,10 @@ a,button,summary{touch-action:manipulation}
       <a href="#plans">기장 서비스</a>
       <a href="#location">오시는 길</a>
     </nav>
-    <a class="btn btn--primary btn--sm topbar__call" href="tel:0269490472" data-tel aria-label="전화 상담 02-6949-0472"><span data-office="phone">02-6949-0472</span></a>
+    <div class="topbar__actions">
+      <a class="btn btn--kakao btn--sm topbar__kakao" href="https://pf.kakao.com/_KNaVb/chat" data-kakao target="_blank" rel="noopener" aria-label="카카오톡 상담"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5.6 4.6h12.8a2.1 2.1 0 0 1 2.1 2.1v8a2.1 2.1 0 0 1-2.1 2.1h-7.1L7.1 20v-3.2H5.6a2.1 2.1 0 0 1-2.1-2.1v-8a2.1 2.1 0 0 1 2.1-2.1z"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.6 10.7h.01M12 10.7h.01M15.4 10.7h.01"/></svg><span class="topbar__kakao-label">카카오톡 상담</span></a>
+      <a class="btn btn--primary btn--sm topbar__call" href="tel:0269490472" data-tel aria-label="전화 상담 02-6949-0472"><span data-office="phone">02-6949-0472</span></a>
+    </div>
   </div>
 </header>
 
@@ -994,7 +1008,7 @@ a,button,summary{touch-action:manipulation}
         </details>
         <details class="faq__item">
           <summary class="faq__q">상담은 어떻게 받을 수 있나요?</summary>
-          <div class="faq__a"><p><span data-office="hours">평일 오전 9:30~오후 6:30</span>에 <a href="tel:0269490472" data-tel><span data-office="phone">02-6949-0472</span></a>로 전화 주시면 됩니다. 이메일(<a href="mailto:wowtax2020@naver.com" data-mail><span data-office="email">wowtax2020@naver.com</span></a>)로 보내셔도 되고, 사무실로 오실 때는 전화로 먼저 예약해&nbsp;주세요.</p></div>
+          <div class="faq__a"><p><span data-office="hours">평일 오전 9:30~오후 6:30</span>에 <a href="tel:0269490472" data-tel><span data-office="phone">02-6949-0472</span></a>로 전화 주시면 됩니다. <a href="https://pf.kakao.com/_KNaVb/chat" data-kakao target="_blank" rel="noopener">카카오톡 채널 ‘와우세무회계’</a>나 이메일(<a href="mailto:wowtax2020@naver.com" data-mail><span data-office="email">wowtax2020@naver.com</span></a>)로 보내셔도 되고, 사무실로 오실 때는 전화로 먼저 예약해&nbsp;주세요.</p></div>
         </details>
         <details class="faq__item">
           <summary class="faq__q">기장 보수는 얼마인가요?</summary>
@@ -1023,10 +1037,11 @@ a,button,summary{touch-action:manipulation}
         <svg class="cta__mark" viewBox="348.2 238.2 308.0 251.0" aria-hidden="true" focusable="false"><path fill="#0D6EFF" d="M 616.9 240.4 C 613.9 240.4 611 240.9 608.2 241.9 C 601.6 244.3 596.4 249 593.5 255.3 C 590.5 261.5 590.1 268.6 592.5 275.1 C 598.9 293.2 602.4 314.7 602.4 337.4 C 602.4 398.1 578.4 435.3 565.3 435.3 C 552.2 435.3 528.2 398.1 528.2 337.4 C 528.2 380.5 518.4 418.2 502.3 445.1 C 518.1 471.4 540.2 487.2 565.3 487.2 C 616 487.2 654.2 422.8 654.2 337.4 C 654.2 308.9 649.8 281.3 641.3 257.6 C 637.6 247.3 627.8 240.4 616.9 240.4"/><path fill="#00FFEE" d="M 387.6 240.4 C 390.6 240.4 393.5 240.9 396.4 241.9 C 402.9 244.3 408.1 249 411.1 255.3 C 414 261.5 414.4 268.6 412.1 275.1 C 405.6 293.2 402.2 314.7 402.2 337.4 C 402.2 398.1 426.2 435.3 439.3 435.3 C 452.3 435.3 476.3 398.1 476.3 337.4 C 476.3 380.5 486.1 418.2 502.3 445.1 C 486.4 471.4 464.4 487.2 439.3 487.2 C 388.5 487.2 350.3 422.8 350.3 337.4 C 350.3 308.9 354.8 281.3 363.2 257.6 C 366.9 247.3 376.7 240.4 387.6 240.4"/><path fill="#00CCF2" d="M 502.3 311.5 C 488 311.5 476.3 323.1 476.3 337.4 C 476.3 380.5 486.1 418.2 502.3 445.1 C 518.4 418.2 528.2 380.5 528.2 337.4 C 528.2 323.1 516.6 311.5 502.3 311.5"/><path fill="#0083FF" d="M 528.2 266.4 C 528.2 280.7 516.6 292.3 502.3 292.3 C 487.9 292.3 476.3 280.7 476.3 266.4 C 476.3 252 487.9 240.4 502.3 240.4 C 516.6 240.4 528.2 252 528.2 266.4"/></svg>
         <div>
           <h2 class="cta__title" id="cta-title">신고 전에 한번 상담받아 보세요.</h2>
-          <p class="cta__sub"><span data-office="hours">평일 오전 9:30~오후 6:30</span>에 전화로 상담해 드립니다.</p>
+          <p class="cta__sub"><span data-office="hours">평일 오전 9:30~오후 6:30</span>에 전화나 카카오톡으로 상담해 드립니다.</p>
         </div>
         <div class="cta__actions">
           <a class="btn btn--white" href="tel:0269490472" data-tel>전화 상담&nbsp;<span data-office="phone">02-6949-0472</span></a>
+          <a class="btn btn--kakao" href="https://pf.kakao.com/_KNaVb/chat" data-kakao target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5.6 4.6h12.8a2.1 2.1 0 0 1 2.1 2.1v8a2.1 2.1 0 0 1-2.1 2.1h-7.1L7.1 20v-3.2H5.6a2.1 2.1 0 0 1-2.1-2.1v-8a2.1 2.1 0 0 1 2.1-2.1z"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.6 10.7h.01M12 10.7h.01M15.4 10.7h.01"/></svg>카카오톡 상담</a>
           <a class="btn btn--ghost" data-map="naver" href="https://naver.me/Gfr9jp3X" target="_blank" rel="noopener">네이버 지도</a>
         </div>
       </div>
@@ -1044,6 +1059,7 @@ a,button,summary{touch-action:manipulation}
           <p class="call__label">전화 상담</p>
           <a class="call__number" href="tel:0269490472" data-tel><span data-office="phone">02-6949-0472</span></a>
           <p class="call__line">이메일 <a href="mailto:wowtax2020@naver.com" data-mail><span data-office="email">wowtax2020@naver.com</span></a></p>
+          <p class="call__line">카카오톡 <a href="https://pf.kakao.com/_KNaVb/chat" data-kakao target="_blank" rel="noopener">와우세무회계 채널</a></p>
           <p class="call__hours" data-office="hours">평일 오전 9:30~오후 6:30</p>
           <p class="call__note">사무실로 오실 때는 전화로 먼저 예약해 주세요.</p>
           <dl class="sheet">
@@ -1090,6 +1106,7 @@ a,button,summary{touch-action:manipulation}
         <p class="footer__row"><span class="footer__key">주소</span><span data-office="address">서울특별시 강서구 공항대로&nbsp;206, 4층&nbsp;401호&nbsp;402호 (마곡동,&nbsp;나인스퀘어)</span></p>
         <p class="footer__row"><span class="footer__key">팩스</span><span data-office="fax">0507-804-6674</span></p>
         <p class="footer__row"><span class="footer__key">이메일</span><a href="mailto:wowtax2020@naver.com" data-mail><span data-office="email">wowtax2020@naver.com</span></a></p>
+        <p class="footer__row"><span class="footer__key">카카오톡</span><a href="https://pf.kakao.com/_KNaVb" data-kakao="channel" target="_blank" rel="noopener">와우세무회계 채널</a></p>
       </div>
     </div>
     <div class="footer__links">
@@ -1102,6 +1119,7 @@ a,button,summary{touch-action:manipulation}
 
 <div class="callbar" role="group" aria-label="빠른 연락">
   <a class="btn btn--primary" href="tel:0269490472" data-tel>전화 상담</a>
+  <a class="btn btn--kakao" href="https://pf.kakao.com/_KNaVb/chat" data-kakao target="_blank" rel="noopener">카카오톡</a>
   <a class="btn btn--naver" data-map="naver" href="https://naver.me/Gfr9jp3X" target="_blank" rel="noopener">네이버 지도</a>
 </div>
 <div class="toast" role="status" aria-live="polite"></div>
@@ -1124,6 +1142,8 @@ var OFFICE = {
   mapQuery:     "서울특별시 강서구 공항대로 206",             // 지도 검색에 쓰는 도로명 주소
   naverSearch:  "와우세무회계 마곡",           // 네이버 지도에서 사무실(스마트플레이스)을 찾는 검색어
   naverPlace:   "https://naver.me/Gfr9jp3X",  // 네이버 지도 '공유' 링크 — '네이버 지도' 버튼이 사무실 화면으로 바로 열립니다.
+  kakaoChannel: "https://pf.kakao.com/_KNaVb",       // 카카오톡 채널 홈 — 아래 정보·검색용 정보
+  kakaoChat:    "https://pf.kakao.com/_KNaVb/chat",  // '카카오톡 상담' 버튼이 여는 1:1 채팅
   transit:      "5호선 마곡역 4번 출구에서 걸어서 2분",   // 교통 안내 (비우면 오시는 길의 교통 줄이 숨음)
   naverMapKey:  "",                // 네이버 지도 키(ncpKeyId). 넣으면 구글 지도 대신 네이버 지도가 나옵니다.
   lat: "", lng: "",                // (선택) 지도 핀 위치. 비워 두면 주소로 위치를 찾습니다.
@@ -1164,6 +1184,11 @@ var OFFICE = {
     if (num) a.href = "tel:" + num;
   });
   if (val("email")) all("[data-mail]").forEach(function (a) { a.href = "mailto:" + val("email"); });
+  // 카카오톡 채널 연결 — data-kakao="channel"은 채널 홈, 나머지는 1:1 채팅
+  all("[data-kakao]").forEach(function (a) {
+    var url = val(a.getAttribute("data-kakao") === "channel" ? "kakaoChannel" : "kakaoChat");
+    if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+  });
 
   // 3) 지도와 지도 앱 연결 — 네이버 지도 키가 있으면 네이버 지도, 없거나 실패하면 구글 지도
   var query = val("mapQuery") || val("address");
